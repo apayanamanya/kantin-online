@@ -26,11 +26,22 @@
         <tr><td>Subtotal</td><td id="subtotal">Rp0</td></tr>
         <tr><td>Pajak (10%)</td><td id="pajak">Rp0</td></tr>
         <tr><td>Biaya layanan</td><td id="biaya-layanan">Rp0</td></tr>
+        <!-- Tambahkan baris diskon -->
+        <tr id="baris-diskon" class="diskon-mahasiswa" style="display: none;">
+          <td>Diskon mahasiswa</td>
+          <td id="diskon">Rp0</td>
+        </tr>
         <tr class="total"><td>Total</td><td id="total">Rp0</td></tr>
       </table>
 
       <label for="nama-pembeli">Nama pembeli</label>
       <input id="nama-pembeli" type="text" placeholder="Tulis namamu" />
+      
+      <!-- Tambahkan checkbox untuk mahasiswa -->
+      <div class="mahasiswa-checkbox">
+        <input type="checkbox" id="mahasiswa">
+        <label for="mahasiswa">Saya mahasiswa UMM</label>
+      </div>
 
       <button id="btn-pesan">Pesan Sekarang</button>
       <p id="pesan-error" class="error"></p>

@@ -56,3 +56,30 @@ input[type="text"] { width: 100%; padding: 8px; border: 1px solid #ccc; border-r
 label { display: block; margin-top: 8px; font-size: .9rem; }
 .error { color: #c0392b; font-size: .9rem; min-height: 1em; }
 .terima-kasih { text-align: center; color: #1f6f50; }
+
+/* Tambahkan di akhir file style.css */
+.mahasiswa-checkbox {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+}
+
+.mahasiswa-checkbox input[type="checkbox"] {
+  margin-right: 8px;
+  transform: scale(1.2);
+}
+
+.diskon-mahasiswa {
+  color: #1f6f50;
+  font-weight: 500;
+}
+
+.diskon-mahasiswa td:last-child {
+  color: #c0392b;
+}
+
+.mahasiswa-status {
+  color: #1f6f50;
+  font-weight: 500;
+  margin-bottom: 8px;
+}

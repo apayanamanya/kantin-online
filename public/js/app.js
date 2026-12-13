@@ -1,5 +1,6 @@
 // Logika halaman menu dan keranjang.
 let keranjang = []; // [{ id, nama, harga, jumlah }]
+let isMahasiswa = false; // Status mahasiswa
 
 async function muatInfo() {
   const res = await fetch("/api/info");
@@ -61,19 +62,24 @@ function tampilkanKeranjang() {
     daftar.appendChild(li);
   }
 
-  const r = hitungRincianBrowser(keranjang);
-  document.getElementById("subtotal").textContent = formatRupiah(r.subtotal);
-  document.getElementById("pajak").textContent = formatRupiah(r.pajak);
-  document.getElementById("biaya-layanan").textContent = formatRupiah(r.biaya_layanan);
-  document.getElementById("total").textContent = formatRupiah(r.total);
+  // Gunakan fungsi yang diperbarui dengan parameter mahasiswa
+  tampilkanKeranjangDenganDiskon(keranjang, isMahasiswa);
 }
+
+// Tambahkan event listener untuk checkbox mahasiswa
+document.getElementById("mahasiswa").addEventListener("change", function() {
+  isMahasiswa = this.checked;
+  tampilkanKeranjang(); // Perbarui tampilan keranjang dengan diskon
+});
 
 async function kirimPesanan() {
   const error = document.getElementById("pesan-error");
   error.textContent = "";
 
   const nama = document.getElementById("nama-pembeli").value;
-  const r = hitungRincianBrowser(keranjang);
+  
+  // Gunakan fungsi yang diperbarui dengan parameter mahasiswa
+  const r = hitungRincianBrowser(keranjang, isMahasiswa);
 
   const res = await fetch("/api/pesanan", {
     method: "POST",
@@ -82,6 +88,7 @@ async function kirimPesanan() {
       nama_pembeli: nama,
       items: keranjang.map((i) => ({ id: i.id, jumlah: i.jumlah })),
       total: r.total,
+      mahasiswa: isMahasiswa // Tambahkan field mahasiswa
     }),
   });
   const data = await res.json();

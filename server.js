@@ -39,7 +39,7 @@ app.get("/api/menu", (req, res) => {
 // Buat pesanan baru
 // Body: { nama_pembeli, items: [{ id, jumlah }], total }
 app.post("/api/pesanan", (req, res) => {
-  const { nama_pembeli, items, total } = req.body || {};
+  const { nama_pembeli, items, total, mahasiswa } = req.body || {};
 
   if (!nama_pembeli || !String(nama_pembeli).trim()) {
     return res.status(400).json({ error: "Nama pembeli wajib diisi." });
@@ -51,9 +51,13 @@ app.post("/api/pesanan", (req, res) => {
     if (!cariMenu(item.id) || !Number.isInteger(item.jumlah) || item.jumlah < 1) {
       return res.status(400).json({ error: "Data item pesanan tidak valid." });
     }
+
+    if (typeof mahasiswa !== 'boolean') {
+      return res.status(400).json({error: "Status mahasiswa harus boolean." });
+    }
   }
 
-  const rincian = hitungRincian(items);
+  const rincian = hitungRincian(items, mahasiswa);
 
   // Keamanan: total dari browser harus sama dengan hitungan server.
   if (Number(total) !== rincian.total) {
@@ -69,6 +73,8 @@ app.post("/api/pesanan", (req, res) => {
       const menu = cariMenu(i.id);
       return { id: menu.id, nama: menu.nama, harga: menu.harga, jumlah: i.jumlah };
     }),
+    mahasiswa: mahasiswa, // field mahasiswa
+    diskon: rincian.diskon, // field diskon
     ...rincian,
     waktu: new Date().toISOString(),
   };
@@ -88,12 +94,14 @@ app.get("/api/pesanan/:id", (req, res) => {
 app.get("/api/laporan", (req, res) => {
   let pendapatan = 0;
   let total_pajak = 0;
+  let total_diskon = 0; //menghitung total diskon
   const terjual = {};
 
   for (const p of daftarPesanan) {
-    const rincian = hitungRincian(p.items);
+    const rincian = hitungRincian(p.items, p.mahasiswa);
     pendapatan += rincian.total;
     total_pajak += rincian.pajak;
+    total_diskon += p.diskon || 0;
     for (const i of p.items) {
       terjual[i.nama] = (terjual[i.nama] || 0) + i.jumlah;
     }
@@ -103,6 +111,7 @@ app.get("/api/laporan", (req, res) => {
     jumlah_pesanan: daftarPesanan.length,
     pendapatan,
     total_pajak,
+    total_diskon,
     terjual,
   });
 });
